@@ -25,18 +25,18 @@ export const addCar = async (req, res) => {
     const imageFile = req.file;
 
     // upload img to imageKit
-    const fileBuffer = fs.readFileSync(imageFile.path);
-    const response = await imagekit.upload({
-      file: fileBuffer,
+    const response = await imagekit.files.upload({
+      file: fs.createReadStream(imageFile.path),
       fileName: imageFile.originalname,
       folder: "/cars",
     });
 
     // optimization through imagekit URL transformation
-    var optimizedImageURL = imagekit.url({
-      path: response.filePath,
+    const optimizedImageURL = imagekit.helper.buildSrc({
+      urlEndpoint: process.env.IK_URL_ENDPOINT,
+      src: response.filePath,
       transformation: [
-        { width: "1280" }, // width resizing
+        { width: 1280 }, // width resizing
         { quality: "auto" }, // Auto compression
         { format: "webp" }, // convert to modern format
       ],
@@ -156,18 +156,18 @@ export const updateUserImage = async(req, res)=>{
         const imageFile = req.file;
 
     // upload img to imageKit
-    const fileBuffer = fs.readFileSync(imageFile.path);
-    const response = await imagekit.upload({
-      file: fileBuffer,
+    const response = await imagekit.files.upload({
+      file: fs.createReadStream(imageFile.path),
       fileName: imageFile.originalname,
       folder: "/users",
     });
 
     // optimization through imagekit URL transformation
-    var optimizedImageURL = imagekit.url({
-      path: response.filePath,
+    const optimizedImageURL = imagekit.helper.buildSrc({
+      urlEndpoint: process.env.IK_URL_ENDPOINT,
+      src: response.filePath,
       transformation: [
-        { width: "400" }, // width resizing
+        { width: 400 }, // width resizing
         { quality: "auto" }, // Auto compression
         { format: "webp" }, // convert to modern format
       ],
