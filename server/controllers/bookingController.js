@@ -49,6 +49,9 @@ export const createBooking = async (req, res) => {
       return res.json({ success: false, message: "Car is not available" });
     }
     const carData = await Car.findById(car);
+    if (!carData) {
+      return res.status(404).json({ success: false, message: "Car not found" });
+    }
 
     //Calculate price based on pickupDate and returnDate
     const picked = new Date(pickupDate);
@@ -109,9 +112,12 @@ export const changeBookingStatus = async (req, res) => {
     const { _id } = req.user;
     const { bookingId, status } = req.body;
     const booking = await Booking.findById(bookingId);
+    if (!booking) {
+      return res.status(404).json({ success: false, message: "Booking not found" });
+    }
 
     if (booking.owner.toString() !== _id.toString()) {
-      return res.json({ success: false, message: "Unauthorized" });
+      return res.status(403).json({ success: false, message: "Unauthorized" });
     }
     booking.status = status;
     await booking.save();

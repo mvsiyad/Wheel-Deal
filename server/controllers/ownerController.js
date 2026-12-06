@@ -1,9 +1,9 @@
-import { format } from "path";
 import imagekit from "../configs/imageKit.js";
 import User from "../models/User.js";
 import fs from "fs";
 import Car from "../models/Car.js";
 import Booking from "../models/Booking.js";
+import { carDataSchema } from "../validators/schemas.js";
 
 // API to change role of users
 export const changeRoleToOwner = async (req, res) => {
@@ -21,7 +21,15 @@ export const changeRoleToOwner = async (req, res) => {
 export const addCar = async (req, res) => {
   try {
     const { _id } = req.user;
-    let car = JSON.parse(req.body.carData);
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: "Car image is required" });
+    }
+    const parsed = carDataSchema.safeParse(JSON.parse(req.body.carData || "{}"));
+    if (!parsed.success) {
+      const message = parsed.error.issues.map((i) => i.message).join(", ");
+      return res.status(400).json({ success: false, message });
+    }
+    const car = parsed.data;
     const imageFile = req.file;
 
     // upload img to imageKit
@@ -70,10 +78,13 @@ export const toggleCarAvailability = async (req, res) => {
     const { carId } = req.body;
     
     const car = await Car.findById(carId);
+    if (!car) {
+      return res.status(404).json({ success: false, message: "Car not found" });
+    }
 
     //checking is car belongs to owner
     if (car.owner.toString() !== _id.toString()) {
-      return res.json({ success: false, message: "Unauthorized" });
+      return res.status(403).json({ success: false, message: "Unauthorized" });
     }
     car.isAvailable = !car.isAvailable;
     await car.save();
@@ -91,10 +102,13 @@ export const deleteCar = async (req, res) => {
     const { _id } = req.user;
     const { carId } = req.body;
     const car = await Car.findById( carId );
+    if (!car) {
+      return res.status(404).json({ success: false, message: "Car not found" });
+    }
 
     //checking is car belongs to owner
     if (car.owner.toString() !== _id.toString()) {
-      return res.json({ success: false, message: "Unauthorized" });
+      return res.status(403).json({ success: false, message: "Unauthorized" });
     }
     await Car.findByIdAndDelete(carId)
 
