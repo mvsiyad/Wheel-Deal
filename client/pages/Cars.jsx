@@ -39,17 +39,22 @@ const Cars = () => {
   };
 
   const searchCarAvailability = async () => {
-    const { data } = await axios.post("/api/bookings/check-availability", {
-      location: pickupLocation,
-      pickupDate,
-      returnDate,
-    });
-    if (data.success) {
-      setFilteredCars(data.availableCars);
-      if (data.availableCars.length === 0) {
-        toast("No cars available");
+    try {
+      const { data } = await axios.post("/api/bookings/check-availability", {
+        location: pickupLocation,
+        pickupDate,
+        returnDate,
+      });
+      if (data.success) {
+        setFilteredCars(data.availableCars);
+        if (data.availableCars.length === 0) {
+          toast("No cars available");
+        }
+        return null;
       }
-      return null;
+      toast.error(data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
     }
   };
 

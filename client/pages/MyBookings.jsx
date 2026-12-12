@@ -18,7 +18,21 @@ const MyBookings = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error.response?.data?.message || error.message);
+    }
+  };
+
+  const handleCancelBooking = async (bookingId) => {
+    try {
+      const { data } = await axios.post(`/api/bookings/${bookingId}/cancel`);
+      if (data.success) {
+        toast.success(data.message);
+        fetchMyBookings();
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
     }
   };
   useEffect(() => {
@@ -118,6 +132,15 @@ const MyBookings = () => {
                 </h1>
                 <p>Booked On {booking.createdAt.split("T")[0]}</p>
               </div>
+              {(booking.status === "pending" ||
+                booking.status === "confirmed") && (
+                <button
+                  onClick={() => handleCancelBooking(booking._id)}
+                  className="self-end px-4 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-md hover:bg-red-50 transition-colors cursor-pointer"
+                >
+                  Cancel Booking
+                </button>
+              )}
             </div>
           </motion.div>
         ))}

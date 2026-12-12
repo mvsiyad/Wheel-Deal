@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  cancelBooking,
   changeBookingStatus,
   checkAvailabilityOfCars,
   createBooking,
@@ -22,6 +23,7 @@ bookingRouter.post(
   checkAvailabilityOfCars
 );
 bookingRouter.post("/create", protect, validate(createBookingSchema), createBooking);
+bookingRouter.post("/:id/cancel", protect, cancelBooking);
 bookingRouter.get("/user", protect, getUserBookings);
 bookingRouter.get("/owner", protect, requireOwner, getOwnerBookings);
 bookingRouter.post(
