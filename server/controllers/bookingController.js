@@ -3,6 +3,7 @@ import Booking from "../models/Booking.js";
 import BookingDay from "../models/BookingDay.js";
 import Car from "../models/Car.js";
 import { getBookedDays, toUtcMidnight } from "../utils/bookingDates.js";
+import { createRazorpayOrder } from "../configs/razorpay.js";
 
 const HOLD_TTL_MS = 15 * 60 * 1000;
 
@@ -122,6 +123,7 @@ export const createBooking = async (req, res, next) => {
     }
 
     const price = carData.pricePerDay * days.length;
+    const amount = Math.round(price * 100);
     const now = new Date();
     const expiresAt = new Date(now.getTime() + HOLD_TTL_MS);
 
@@ -157,6 +159,7 @@ export const createBooking = async (req, res, next) => {
             pickupDate: toUtcMidnight(pickupDate),
             returnDate: toUtcMidnight(returnDate),
             price,
+            amount,
             status: "pending",
             expiresAt,
           },
@@ -177,10 +180,34 @@ export const createBooking = async (req, res, next) => {
       createdBooking = booking;
     });
 
+    let order;
+    try {
+      order = await createRazorpayOrder({
+        amount,
+        receipt: createdBooking._id.toString(),
+      });
+    } catch (orderError) {
+      await BookingDay.deleteMany({ bookingId: createdBooking._id });
+      await Booking.deleteOne({ _id: createdBooking._id });
+      throw orderError;
+    }
+
+    const updatedBooking = await Booking.findByIdAndUpdate(
+      createdBooking._id,
+      { $set: { razorpayOrderId: order.id } },
+      { returnDocument: "after" }
+    );
+
     res.json({
       success: true,
       message: "Booking Created",
-      booking: createdBooking,
+      booking: updatedBooking,
+      order: {
+        id: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        keyId: process.env.RAZORPAY_KEY_ID,
+      },
     });
   } catch (error) {
     if (isConflictError(error)) {

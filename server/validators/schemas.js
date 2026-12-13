@@ -52,3 +52,13 @@ export const changeBookingStatusSchema = z.object({
   bookingId: z.string().trim().min(1, "bookingId is required"),
   status: z.enum(["pending", "confirmed", "cancelled"]),
 });
+
+export const verifyPaymentSchema = z.object({
+  bookingId: z.string().trim().min(1, "bookingId is required"),
+  razorpay_order_id: z.string().trim().min(1, "razorpay_order_id is required"),
+  razorpay_payment_id: z
+    .string()
+    .trim()
+    .min(1, "razorpay_payment_id is required"),
+  razorpay_signature: z.string().trim().min(1, "razorpay_signature is required"),
+});

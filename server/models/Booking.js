@@ -15,6 +15,9 @@ const bookingSchema = new mongoose.Schema(
       default: "pending",
     },
     price: { type: Number, required: true },
+    amount: { type: Number }, // Amount in paise
+    razorpayOrderId: { type: String, index: true },
+    razorpayPaymentId: { type: String },
     expiresAt: { type: Date },
   },
   { timestamps: true }

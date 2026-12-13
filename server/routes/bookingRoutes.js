@@ -22,6 +22,7 @@ bookingRouter.post(
   validate(checkAvailabilitySchema),
   checkAvailabilityOfCars
 );
+bookingRouter.post("/", protect, validate(createBookingSchema), createBooking);
 bookingRouter.post("/create", protect, validate(createBookingSchema), createBooking);
 bookingRouter.post("/:id/cancel", protect, cancelBooking);
 bookingRouter.get("/user", protect, getUserBookings);

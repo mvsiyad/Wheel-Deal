@@ -7,6 +7,11 @@ const envSchema = z.object({
   IK_PRIVATE_KEY: z.string().min(1, "IK_PRIVATE_KEY is required"),
   IK_PUBLIC_KEY: z.string().optional(),
   IK_URL_ENDPOINT: z.string().url("IK_URL_ENDPOINT must be a valid URL"),
+  RAZORPAY_KEY_ID: z.string().min(1, "RAZORPAY_KEY_ID is required"),
+  RAZORPAY_KEY_SECRET: z.string().min(1, "RAZORPAY_KEY_SECRET is required"),
+  RAZORPAY_WEBHOOK_SECRET: z
+    .string()
+    .min(1, "RAZORPAY_WEBHOOK_SECRET is required"),
 });
 
 /**

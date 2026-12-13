@@ -87,10 +87,16 @@ const MyBookings = () => {
                   className={`px-3 py-1 text-xs rounded-full ${
                     booking.status === "confirmed"
                       ? "bg-green-400/15 text-green-600"
-                      : "bg-red-400/15 text-red-600"
+                      : booking.status === "pending"
+                        ? "bg-amber-400/15 text-amber-600"
+                        : booking.status === "refund_needed"
+                          ? "bg-orange-400/15 text-orange-700 font-medium"
+                          : "bg-red-400/15 text-red-600"
                   }`}
                 >
-                  {booking.status}
+                  {booking.status === "refund_needed"
+                    ? "refund needed"
+                    : booking.status}
                 </p>
               </div>
 

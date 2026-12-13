@@ -67,7 +67,9 @@ const ManageBookings = () => {
                 </td>
 
                 <td className="p-3 max-md:hidden">
-                  <span className='bg-gray-100 px-3 py-1 rounded-full text-xs'>Offline</span>
+                  <span className='bg-gray-100 px-3 py-1 rounded-full text-xs'>
+                    {booking.razorpayOrderId ? 'Razorpay' : 'Offline'}
+                  </span>
                 </td>
 
                 <td className="p-3">
@@ -78,7 +80,15 @@ const ManageBookings = () => {
                       <option value="confirmed">Confirmed</option>
                     </select>
                   ):(
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${booking.status === 'confirmed'? 'bg-green-100 text-green-500':'bg-red-100 text-red-500'}`}>{booking.status}</span>
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      booking.status === 'confirmed'
+                        ? 'bg-green-100 text-green-500'
+                        : booking.status === 'refund_needed'
+                          ? 'bg-orange-100 text-orange-600'
+                          : 'bg-red-100 text-red-500'
+                    }`}>
+                      {booking.status === 'refund_needed' ? 'Refund Needed' : booking.status}
+                    </span>
                   )}
                 </td>
 

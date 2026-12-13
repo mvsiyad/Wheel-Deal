@@ -8,8 +8,15 @@ import { motion } from "motion/react";
 
 const CarDetails = () => {
   const { id } = useParams();
-  const { cars, axios, pickupDate, setPickupDate, returnDate, setReturnDate } =
-    useAppContext();
+  const {
+    cars,
+    axios,
+    user,
+    pickupDate,
+    setPickupDate,
+    returnDate,
+    setReturnDate,
+  } = useAppContext();
   const navigate = useNavigate();
   const [car, setCar] = useState(null);
   const currency = import.meta.env.VITE_CURRENCY;
@@ -22,12 +29,55 @@ const CarDetails = () => {
         pickupDate,
         returnDate,
       });
-      if (data.success) {
-        toast.success(data.message);
-        navigate("/my-bookings");
-      } else {
+      if (!data.success) {
         toast.error(data.message);
+        return;
       }
+
+      if (data.order?.id && data.order?.keyId && window.Razorpay) {
+        const rzp = new window.Razorpay({
+          key: data.order.keyId,
+          amount: data.order.amount,
+          currency: data.order.currency || "INR",
+          name: "WheelDeal",
+          description: `${car.brand} ${car.model} Rental`,
+          order_id: data.order.id,
+          prefill: {
+            name: user?.name || "",
+            email: user?.email || "",
+          },
+          handler: async (response) => {
+            try {
+              const verifyRes = await axios.post("/api/payments/verify", {
+                bookingId: data.booking._id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              });
+              if (verifyRes.data.success) {
+                toast.success(verifyRes.data.message);
+              } else {
+                toast.error(verifyRes.data.message);
+              }
+            } catch (err) {
+              toast.error(err.response?.data?.message || err.message);
+            } finally {
+              navigate("/my-bookings");
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              toast("Booking held for 15 minutes. Payment not completed yet.");
+              navigate("/my-bookings");
+            },
+          },
+        });
+        rzp.open();
+        return;
+      }
+
+      toast.success(data.message);
+      navigate("/my-bookings");
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
     }
