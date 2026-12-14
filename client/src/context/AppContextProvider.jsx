@@ -1,11 +1,10 @@
-import { createContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { AppContext } from "./useAppContext.js";
 
 axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
-
-export const AppContext = createContext(null);
 
 export const AppProvider = ({ children }) => {
   const navigate = useNavigate();
